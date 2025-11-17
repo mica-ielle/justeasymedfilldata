@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 
 import 'dart:async';
 import 'package:flutter/services.dart';
 
 import 'Pages/HomePage.dart';
+import 'Pages/LoginPage.dart';
 // import 'Services/LocalDatabase.dart';
 
 
@@ -16,10 +17,13 @@ void main() async{
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  //
-  // final db = await LocalDatabase().initDb();
-  // await LocalDatabase().insertInitialData(db);
-  await Firebase.initializeApp();
+  //supabase setup
+  await Supabase.initialize(
+    url: 'https://nuxptgtplxwyoksjjzrd.supabase.co',
+    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im51eHB0Z3RwbHh3eW9rc2pqenJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMzOTUyMTAsImV4cCI6MjA3ODk3MTIxMH0.6UW9VR668_N5U9EEEGuYf3asWjNB5oGSqv_bHfvev5Y',
+  );
+
+
   runApp(MyApp());
 }
 
@@ -34,7 +38,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: SplashScreen(),
       routes: {
-        '/home': (context) => MyHomePage(title: 'WeTalk EASY MED'),
+        '/home': (context) => LoginPage(), //MyHomePage(title: 'WeTalk EASY MED'),
       },
     );
   }

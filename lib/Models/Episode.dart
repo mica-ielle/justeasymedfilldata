@@ -1,6 +1,5 @@
 
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Episode {
   late final String id;
@@ -9,7 +8,7 @@ class Episode {
   late final String description;
   late final String image;
   late final String audio_path;
-  late final DateTime date_ajout;
+  late final DateTime date_creation;
   late final int nb_vues;
   late final bool isDownloaded;
 
@@ -21,7 +20,7 @@ class Episode {
     required this.description,
     required this.image,
     required this.audio_path,
-    required this.date_ajout,
+    required this.date_creation,
     required this.nb_vues,
     required this.isDownloaded
       });
@@ -34,7 +33,7 @@ class Episode {
       description = autreEpisode.description;
       image = autreEpisode.image;
       audio_path = autreEpisode.audio_path;
-      date_ajout = autreEpisode.date_ajout;
+      date_creation = autreEpisode.date_creation;
       nb_vues = autreEpisode.nb_vues;
       isDownloaded = autreEpisode.isDownloaded;
 
@@ -49,7 +48,7 @@ class Episode {
       'description':description,
       'image':image,
       'audio_path':audio_path,
-      'date_ajout':date_ajout,
+      'date_creation':date_creation.toIso8601String(),
       'nb_vues':nb_vues,
       'isDownloaded':isDownloaded
     };
@@ -62,7 +61,7 @@ class Episode {
     description = map['description'] ?? 'Description vide';
     image = map['image'] ?? 'assets/default_image.png';
     audio_path = map['audio_path'] ?? '';
-    date_ajout = DateTime.tryParse(map['date_ajout'] ?? '') ?? DateTime.now();
+    date_creation = DateTime.tryParse(map['date_creation'] ?? '') ?? DateTime.now();
     nb_vues = map['nb_vues'] ?? 0;
     isDownloaded = map['isDownloaded'] == 1 || map['isDownloaded'] == true;
   }
@@ -75,20 +74,20 @@ class Episode {
       'description': description,
       'image': image,
       'audio_path': audio_path,
-      'date_ajout': date_ajout.toIso8601String(),
+      'date_creation': date_creation.toIso8601String(),
       'nb_vues': nb_vues,
       'isDownloaded':isDownloaded ? 1 : 0
     };
   }
 
   factory Episode.fromMap(Map<String, dynamic> map) {
-    final rawDate = map['date_ajout'];
+    final rawDate = map['date_creation'];
     DateTime parsedDate;
 
-    if (rawDate is Timestamp) {
-      parsedDate = rawDate.toDate();
-    } else if (rawDate is String) {
+    if (rawDate is String) {
       parsedDate = DateTime.tryParse(rawDate) ?? DateTime.now();
+    } else if (rawDate is DateTime) {
+      parsedDate = rawDate;
     } else {
       parsedDate = DateTime.now();
     }
@@ -100,12 +99,11 @@ class Episode {
       description: map['description'] ?? '',
       image: map['image'] ?? '',
       audio_path: map['audio_path'] ?? '',
-      date_ajout: parsedDate,
+      date_creation: parsedDate,
       nb_vues: map['nb_vues'] ?? 0,
-      isDownloaded: map['isDownloaded'] == 1,
+      isDownloaded: map['isDownloaded'] == 1 || map['isDownloaded'] == true,
     );
   }
-
   Episode copyWith({
     String? id,
     String? id_serie,
@@ -113,7 +111,7 @@ class Episode {
     String? description,
     String? image,
     String? audio_path,
-    DateTime? date_ajout,
+    DateTime? date_creation,
     int? nb_vues,
     bool? isDownloaded,
   }) {
@@ -124,7 +122,7 @@ class Episode {
       description: description ?? this.description,
       image: image ?? this.image,
       audio_path: audio_path ?? this.audio_path,
-      date_ajout: date_ajout ?? this.date_ajout,
+      date_creation: date_creation ?? this.date_creation,
       nb_vues: nb_vues ?? this.nb_vues,
       isDownloaded: isDownloaded ?? this.isDownloaded,
     );
@@ -140,7 +138,7 @@ class Episode {
     description = 'Description vide';
     image = 'assets/Fallow_me.jpeg';
     audio_path = '';
-    date_ajout = DateTime.now();
+    date_creation = DateTime.now();
     nb_vues = 0;
     isDownloaded = false;
   }

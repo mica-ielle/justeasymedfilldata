@@ -1,11 +1,11 @@
 
 import 'dart:io';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:justeasymedfilldata/Models/Categorie.dart';
 import 'package:justeasymedfilldata/Services/DB_Service.dart';
+import 'package:uuid/uuid.dart';
 
 import '../Models/Episode.dart';
 //import '../Models/FixeBD.dart';
@@ -37,6 +37,7 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
   File? _episodeImage;
   File? _episodeAudio;
   Serie? _serieChoisie;
+  bool _isLoading = false;
 
   bool _creerNouvelleSerie = false;
 
@@ -93,7 +94,6 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
     });
   }
 
-
   void _submitForm() async {
     if (!_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -102,9 +102,12 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
       return;
     }
 
+    setState(() => _isLoading = true);
+
     try {
+      final uuid = Uuid();
       final serieId = _creerNouvelleSerie
-          ? FirebaseFirestore.instance.collection("serie").doc().id
+          ? uuid.v4()
           : _serieChoisie?.id ?? '';
 
       Serie? serieCible;
@@ -140,12 +143,7 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
 
         if (titre.isEmpty || image == null || audio == null) continue;
 
-        final episodeId = FirebaseFirestore.instance
-            .collection("serie")
-            .doc(serieId)
-            .collection("episodes")
-            .doc()
-            .id;
+        final episodeId = uuid.v4();
 
         final episode = Episode(
           id: episodeId,
@@ -154,7 +152,7 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
           description: description,
           image: '', // sera remplacé par l'URL dans la méthode
           audio_path: '', // sera remplacé par l'URL dans la méthode
-          date_ajout: DateTime.now(),
+          date_creation: DateTime.now(),
           nb_vues: 0,
           isDownloaded: false,
         );
@@ -179,97 +177,90 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Erreur lors de la création. Veuillez réessayer.')),
       );
+    }finally {
+      setState(() => _isLoading = false);
     }
   }
 
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Créer une série & un épisode')),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SwitchListTile(
-                title: Text('Créer une nouvelle série'),
-                value: _creerNouvelleSerie,
-                onChanged: (val) => setState(() => _creerNouvelleSerie = val),
-              ),
-
-              if (_creerNouvelleSerie) ...[
-                Text('Informations sur la série', style: Theme.of(context).textTheme.titleMedium),
-                TextFormField(
-                  controller: _serieTitreController,
-                  decoration: InputDecoration(labelText: 'Titre de la série'),
-                  validator: (value) => value!.isEmpty ? 'Champ requis' : null,
-                ),
-                DropdownButtonFormField<Categorie>(
-                  decoration: InputDecoration(labelText: 'Catégorie'),
-                  value: _categorieSelectionnee,
-                  items: list_categories.map((cat) {
-                    return DropdownMenuItem(
-                      value: cat,
-                      child: Text(cat.nom),
-                    );
-                  }).toList(),
-                  onChanged: (val) => setState(() => _categorieSelectionnee = val),
-                  validator: (value) => value == null ? 'Sélectionnez une catégorie' : null,
-                ),
-                TextFormField(
-                  controller: _serieDescriptionController,
-                  decoration: InputDecoration(labelText: 'Description de la série'),
-                  maxLines: 3,
-                ),
-                TextFormField(
-                  controller: _serieAuteurController,
-                  decoration: InputDecoration(labelText: 'Auteur'),
-                  validator: (value) => value!.isEmpty ? 'Champ requis' : null,
-                ),
-                ElevatedButton.icon(
-                  onPressed: () => _pickImage((file) => setState(() => _serieImage = file)),
-                  icon: Icon(Icons.image),
-                  label: Text(_serieImage == null ? 'Sélectionner une image' : 'Image sélectionnée'),
-                ),
-                if (_serieImage != null)
-                  Card(
-                    margin: EdgeInsets.symmetric(vertical: 10),
-                    child: Column(
-                      children: [
-                        ListTile(title: Text('Image de la série')),
-                        Image.file(_serieImage!, height: 150, fit: BoxFit.cover),
-                      ],
-                    ),
+    return Stack(
+      children: [
+        Scaffold(
+          appBar: AppBar(title: Text('Créer une série & un épisode')),
+          body: SingleChildScrollView(
+            padding: EdgeInsets.all(16),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SwitchListTile(
+                    title: Text('Créer une nouvelle série'),
+                    value: _creerNouvelleSerie,
+                    onChanged: (val) => setState(() => _creerNouvelleSerie = val),
                   ),
-                Divider(height: 120),
-              ] else ...[
-                FutureBuilder<Stream<QuerySnapshot>>(
-                  future: DB_Service().readSerie(),
-                  builder: (context, futureSnapshot) {
-                    if (futureSnapshot.connectionState == ConnectionState.waiting) {
-                      return Center(child: CircularProgressIndicator());
-                    }
-                    if (!futureSnapshot.hasData) {
-                      return Text('Impossible de charger les séries.');
-                    }
 
-                    return StreamBuilder<QuerySnapshot>(
-                      stream: futureSnapshot.data!,
-                      builder: (context, streamSnapshot) {
-                        if (streamSnapshot.connectionState == ConnectionState.waiting) {
+                  if (_creerNouvelleSerie) ...[
+                    Text('Informations sur la série', style: Theme.of(context).textTheme.titleMedium),
+                    TextFormField(
+                      controller: _serieTitreController,
+                      decoration: InputDecoration(labelText: 'Titre de la série'),
+                      validator: (value) => value!.isEmpty ? 'Champ requis' : null,
+                    ),
+                    DropdownButtonFormField<Categorie>(
+                      decoration: InputDecoration(labelText: 'Catégorie'),
+                      value: _categorieSelectionnee,
+                      items: list_categories.map((cat) {
+                        return DropdownMenuItem(
+                          value: cat,
+                          child: Text(cat.nom),
+                        );
+                      }).toList(),
+                      onChanged: (val) => setState(() => _categorieSelectionnee = val),
+                      validator: (value) => value == null ? 'Sélectionnez une catégorie' : null,
+                    ),
+                    TextFormField(
+                      controller: _serieDescriptionController,
+                      decoration: InputDecoration(labelText: 'Description de la série'),
+                      maxLines: 3,
+                    ),
+                    TextFormField(
+                      controller: _serieAuteurController,
+                      decoration: InputDecoration(labelText: 'Auteur'),
+                      validator: (value) => value!.isEmpty ? 'Champ requis' : null,
+                    ),
+                    ElevatedButton.icon(
+                      onPressed: () => _pickImage((file) => setState(() => _serieImage = file)),
+                      icon: Icon(Icons.image),
+                      label: Text(_serieImage == null ? 'Sélectionner une image' : 'Image sélectionnée'),
+                    ),
+                    if (_serieImage != null)
+                      Card(
+                        margin: EdgeInsets.symmetric(vertical: 10),
+                        child: Column(
+                          children: [
+                            ListTile(title: Text('Image de la série')),
+                            Image.file(_serieImage!, height: 150, fit: BoxFit.cover),
+                          ],
+                        ),
+                      ),
+                    Divider(height: 120),
+                  ] else ...[
+                    StreamBuilder<List<Map<String, dynamic>>>(
+                      stream: DB_Service().readSerie(),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
                           return Center(child: CircularProgressIndicator());
                         }
-                        if (!streamSnapshot.hasData || streamSnapshot.data!.docs.isEmpty) {
+                        if (!snapshot.hasData || snapshot.data!.isEmpty) {
                           return Text('Aucune série disponible');
                         }
 
-                        final seriesDocs = streamSnapshot.data!.docs;
-                        final listSeries = seriesDocs.map((doc) {
-                          final data = doc.data() as Map<String, dynamic>;
-                          return Serie.fromMap(data); // Assure-toi que Serie.fromMap existe
-                        }).toList();
+                        final listSeries = snapshot.data!
+                            .map((data) => Serie.fromMap(data))
+                            .toList();
 
                         return DropdownButtonFormField<Serie>(
                           decoration: InputDecoration(labelText: 'Choisir une série existante'),
@@ -281,80 +272,101 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
                           validator: (value) => value == null ? 'Sélectionnez une série' : null,
                         );
                       },
-                    );
-                  },
-                ),
-                Divider(height: 30),
-              ],
+                    ),
+                    Divider(height: 30),
+                  ],
 
-              Text('Épisodes à ajouter', style: Theme.of(context).textTheme.titleMedium),
-              ...List.generate(episodesData.length, (index) {
-                final episode = episodesData[index];
-                return Card(
-                  margin: EdgeInsets.symmetric(vertical: 10),
-                  child: Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Épisode ${index + 1}', style: TextStyle(fontWeight: FontWeight.bold)),
-                        TextFormField(
-                          controller: episode['titreController'],
-                          decoration: InputDecoration(labelText: 'Titre de l\'épisode'),
-                          validator: (value) => value!.isEmpty ? 'Champ requis' : null,
+                  Text('Épisodes à ajouter', style: Theme.of(context).textTheme.titleMedium),
+                  ...List.generate(episodesData.length, (index) {
+                    final episode = episodesData[index];
+                    return Card(
+                      margin: EdgeInsets.symmetric(vertical: 10),
+                      child: Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Épisode ${index + 1}', style: TextStyle(fontWeight: FontWeight.bold)),
+                            TextFormField(
+                              controller: episode['titreController'],
+                              decoration: InputDecoration(labelText: 'Titre de l\'épisode'),
+                              validator: (value) => value!.isEmpty ? 'Champ requis' : null,
+                            ),
+                            TextFormField(
+                              controller: episode['descriptionController'],
+                              decoration: InputDecoration(labelText: 'Description'),
+                              maxLines: 3,
+                            ),
+                            ElevatedButton.icon(
+                              onPressed: () => _pickEpisodeImage(index),
+                              icon: Icon(Icons.image),
+                              label: Text(episode['image'] == null ? 'Sélectionner une image' : 'Image sélectionnée'),
+                            ),
+                            if (episode['image'] != null)
+                              Image.file(episode['image'], height: 150, fit: BoxFit.cover),
+                            ElevatedButton.icon(
+                              onPressed: () => _pickEpisodeAudio(index),
+                              icon: Icon(Icons.audiotrack),
+                              label: Text(episode['audio'] == null ? 'Sélectionner un fichier audio' : 'Audio sélectionné'),
+                            ),
+                            if (episode['audio'] != null)
+                              ListTile(
+                                title: Text('Fichier audio sélectionné'),
+                                subtitle: Text(episode['audio'].path.split('/').last),
+                                trailing: Icon(Icons.audiotrack),
+                              ),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton.icon(
+                                onPressed: () => _supprimerEpisode(index),
+                                icon: Icon(Icons.delete, color: Colors.red),
+                                label: Text('Supprimer', style: TextStyle(color: Colors.red)),
+                              ),
+                            ),
+                          ],
                         ),
-                        TextFormField(
-                          controller: episode['descriptionController'],
-                          decoration: InputDecoration(labelText: 'Description'),
-                          maxLines: 3,
-                        ),
-                        ElevatedButton.icon(
-                          onPressed: () => _pickEpisodeImage(index),
-                          icon: Icon(Icons.image),
-                          label: Text(episode['image'] == null ? 'Sélectionner une image' : 'Image sélectionnée'),
-                        ),
-                        if (episode['image'] != null)
-                          Image.file(episode['image'], height: 150, fit: BoxFit.cover),
-                        ElevatedButton.icon(
-                          onPressed: () => _pickEpisodeAudio(index),
-                          icon: Icon(Icons.audiotrack),
-                          label: Text(episode['audio'] == null ? 'Sélectionner un fichier audio' : 'Audio sélectionné'),
-                        ),
-                        if (episode['audio'] != null)
-                          ListTile(
-                            title: Text('Fichier audio sélectionné'),
-                            subtitle: Text(episode['audio'].path.split('/').last),
-                            trailing: Icon(Icons.audiotrack),
-                          ),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton.icon(
-                            onPressed: () => _supprimerEpisode(index),
-                            icon: Icon(Icons.delete, color: Colors.red),
-                            label: Text('Supprimer', style: TextStyle(color: Colors.red)),
-                          ),
-                        ),
-                      ],
+                      ),
+                    );
+                  }),
+                  SizedBox(height: 10),
+                  Center(
+                    child: ElevatedButton.icon(
+                      onPressed: _ajouterEpisode,
+                      icon: Icon(Icons.add),
+                      label: Text('Ajouter un épisode'),
                     ),
                   ),
-                );
-              }),
-              SizedBox(height: 10),
-              Center(
-                child: ElevatedButton.icon(
-                  onPressed: _ajouterEpisode,
-                  icon: Icon(Icons.add),
-                  label: Text('Ajouter un épisode'),
-                ),
+                  SizedBox(height: 30,),
+                  Center(
+                    child: ElevatedButton(onPressed: _submitForm, child: Text('Créer')),
+                  )
+                ],
               ),
-              SizedBox(height: 30,),
-              Center(
-                child: ElevatedButton(onPressed: _submitForm, child: Text('Créer')),
-              )
-            ],
+            ),
           ),
         ),
-      ),
+        if (_isLoading)
+          Container(
+            color: Colors.black.withOpacity(0.5),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(
+                    strokeWidth: 8,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  SizedBox(height: 20),
+                  Text(
+                    'Enregistrement en cours...',
+                    style: TextStyle(color: Colors.white, fontSize: 18),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
+
 }

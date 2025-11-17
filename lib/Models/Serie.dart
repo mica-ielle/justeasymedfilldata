@@ -7,7 +7,7 @@ class Serie {
   late final String description;
   late final String image;
   late final DateTime date_creation;
-  late final List<Episode> episodes;
+  final List<Episode> episodes = [];
   late final String id_auteur;
 
   Serie({
@@ -18,7 +18,6 @@ class Serie {
     required this.image,
     required this.date_creation,
     required this.id_auteur,
-    this.episodes = const [],
   });
 
   Map<String, dynamic> toJson() {
@@ -29,8 +28,7 @@ class Serie {
       'description': description,
       'image': image,
       'date_creation': date_creation.toIso8601String(),
-      'episodes': episodes.map((e) => e.toJson()).toList(),
-      'auteur': id_auteur,
+      'id_auteur': id_auteur,
     };
   }
 
@@ -42,14 +40,11 @@ class Serie {
       'description': description,
       'image': image,
       'date_creation': date_creation.toIso8601String(),
-      'episodes': episodes.map((e) => e.toMap()).toList(),
-      'auteur': id_auteur,
+      'id_auteur': id_auteur,
     };
   }
 
   factory Serie.fromMap(Map<String, dynamic> map) {
-    final rawEpisodes = map['episodes'] as List<dynamic>? ?? [];
-    final parsedEpisodes = rawEpisodes.map((e) => Episode.fromMap(e as Map<String, dynamic>)).toList();
 
     return Serie(
       id: map['id'] ?? '',
@@ -58,14 +53,11 @@ class Serie {
       description: map['description'] ?? '',
       image: map['image'] ?? '',
       date_creation: DateTime.tryParse(map['date_creation'] ?? '') ?? DateTime.now(),
-      id_auteur: map['auteur'] ?? '',
-      episodes: parsedEpisodes,
+      id_auteur: map['id_auteur'] ?? '',
     );
   }
 
   factory Serie.fromJson(Map<String, dynamic> json) {
-    final rawEpisodes = json['episodes'] as List<dynamic>? ?? [];
-    final parsedEpisodes = rawEpisodes.map((e) => Episode.fromJson(e as Map<String, dynamic>)).toList();
 
     return Serie(
       id: json['id'] ?? '',
@@ -74,8 +66,7 @@ class Serie {
       description: json['description'] ?? '',
       image: json['image'] ?? '',
       date_creation: DateTime.tryParse(json['date_creation'] ?? '') ?? DateTime.now(),
-      id_auteur: json['auteur'] ?? '',
-      episodes: parsedEpisodes,
+      id_auteur: json['id_auteur'] ?? '',
     );
   }
   @override
@@ -97,7 +88,6 @@ class Serie {
     String? image,
     DateTime? date_creation,
     String? id_auteur,
-    List<Episode>? episodes,
   }) {
     return Serie(
       id: id ?? this.id,
@@ -107,7 +97,6 @@ class Serie {
       image: image ?? this.image,
       date_creation: date_creation ?? this.date_creation,
       id_auteur: id_auteur ?? this.id_auteur,
-      episodes: episodes ?? this.episodes,
     );
   }
 
@@ -122,7 +111,6 @@ class Serie {
     description = '';
     image = '';
     date_creation = DateTime.now();
-    episodes = [];
     id_auteur = '';
   }
 }
