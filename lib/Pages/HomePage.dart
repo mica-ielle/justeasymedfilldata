@@ -49,7 +49,7 @@ class _MyHomePageState extends State<MyHomePage> {
             ElevatedButton(onPressed: (){
               Navigator.push(context,
                   MaterialPageRoute(builder: (BuildContext context){
-                    return ListeSeriesPage(series: list_series);
+                    return ListeSeriesPage();
                   }));
             },
                 child: Text("Mes enregistrements")),

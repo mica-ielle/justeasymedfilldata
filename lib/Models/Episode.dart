@@ -1,5 +1,7 @@
 
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class Episode {
   late final String id;
   late final String id_serie;
@@ -78,6 +80,56 @@ class Episode {
       'isDownloaded':isDownloaded ? 1 : 0
     };
   }
+
+  factory Episode.fromMap(Map<String, dynamic> map) {
+    final rawDate = map['date_ajout'];
+    DateTime parsedDate;
+
+    if (rawDate is Timestamp) {
+      parsedDate = rawDate.toDate();
+    } else if (rawDate is String) {
+      parsedDate = DateTime.tryParse(rawDate) ?? DateTime.now();
+    } else {
+      parsedDate = DateTime.now();
+    }
+
+    return Episode(
+      id: map['id'] ?? '',
+      id_serie: map['id_serie'] ?? '',
+      titre: map['titre'] ?? '',
+      description: map['description'] ?? '',
+      image: map['image'] ?? '',
+      audio_path: map['audio_path'] ?? '',
+      date_ajout: parsedDate,
+      nb_vues: map['nb_vues'] ?? 0,
+      isDownloaded: map['isDownloaded'] == 1,
+    );
+  }
+
+  Episode copyWith({
+    String? id,
+    String? id_serie,
+    String? titre,
+    String? description,
+    String? image,
+    String? audio_path,
+    DateTime? date_ajout,
+    int? nb_vues,
+    bool? isDownloaded,
+  }) {
+    return Episode(
+      id: id ?? this.id,
+      id_serie: id_serie ?? this.id_serie,
+      titre: titre ?? this.titre,
+      description: description ?? this.description,
+      image: image ?? this.image,
+      audio_path: audio_path ?? this.audio_path,
+      date_ajout: date_ajout ?? this.date_ajout,
+      nb_vues: nb_vues ?? this.nb_vues,
+      isDownloaded: isDownloaded ?? this.isDownloaded,
+    );
+  }
+
 
 
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 
 import 'dart:async';
@@ -18,6 +19,7 @@ void main() async{
   //
   // final db = await LocalDatabase().initDb();
   // await LocalDatabase().insertInitialData(db);
+  await Firebase.initializeApp();
   runApp(MyApp());
 }
 

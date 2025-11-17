@@ -1,202 +1,14 @@
-// import 'package:flutter/material.dart';
-// import 'package:file_picker/file_picker.dart';
-// import 'package:image_picker/image_picker.dart';
-// import 'dart:io';
-//
-// import '../Models/Episode.dart';
-// import '../Models/Serie.dart';
-//
-// class EpisodeFormPage extends StatefulWidget {
-//   const EpisodeFormPage({super.key});
-//
-//   @override
-//   State<EpisodeFormPage> createState() => _EpisodeFormPageState();
-// }
-//
-// class _EpisodeFormPageState extends State<EpisodeFormPage> {
-//   final _formKey = GlobalKey<FormState>();
-//
-//   final TextEditingController _titreController = TextEditingController();
-//   final TextEditingController _descriptionController = TextEditingController();
-//   final TextEditingController _nouvelleSerieTitreController = TextEditingController();
-//   final TextEditingController _nouvelleSerieDescriptionController = TextEditingController();
-//
-//   File? _imageFile;
-//   File? _audioFile;
-//
-//   bool _creerNouvelleSerie = false;
-//   Serie? _serieSelectionnee;
-//
-//   List<Serie> seriesExistantes = [
-//     Serie('1', 'Série A', 'cat1', 'Description A', 'assets/serieA.jpg', DateTime(2023, 5, 1), 'auteur1'),
-//     Serie('2', 'Série B', 'cat2', 'Description B', 'assets/serieB.jpg', DateTime(2023, 6, 1), 'auteur2'),
-//   ];
-//
-//   Future<void> _pickImage() async {
-//     final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
-//     if (picked != null) {
-//       setState(() {
-//         _imageFile = File(picked.path);
-//       });
-//     }
-//   }
-//
-//   Future<void> _pickAudio() async {
-//     final result = await FilePicker.platform.pickFiles(type: FileType.audio);
-//     if (result != null && result.files.single.path != null) {
-//       setState(() {
-//         _audioFile = File(result.files.single.path!);
-//       });
-//     }
-//   }
-//
-//   void _submitForm() {
-//     if (_formKey.currentState!.validate() && _imageFile != null && _audioFile != null) {
-//       final serieId = _creerNouvelleSerie
-//           ? UniqueKey().toString()
-//           : _serieSelectionnee?.id ?? '';
-//
-//       if (_creerNouvelleSerie) {
-//         final nouvelleSerie = Serie(
-//           serieId,
-//           _nouvelleSerieTitreController.text,
-//           'catégorie par défaut',
-//           _nouvelleSerieDescriptionController.text,
-//           _imageFile!.path,
-//           DateTime.now(),
-//           'auteur par défaut',
-//         );
-//         seriesExistantes.add(nouvelleSerie);
-//         print("Nouvelle série créée : ${nouvelleSerie.toJson()}");
-//       }
-//
-//       final nouvelEpisode = Episode(
-//         id: UniqueKey().toString(),
-//         id_serie: serieId,
-//         titre: _titreController.text,
-//         description: _descriptionController.text,
-//         image: _imageFile!.path,
-//         audio_path: _audioFile!.path,
-//         date_ajout: DateTime.now(),
-//         nb_vues: 0,
-//         isDownloaded: false,
-//       );
-//
-//       print("Nouvel épisode : ${nouvelEpisode.toJson()}");
-//
-//       ScaffoldMessenger.of(context).showSnackBar(
-//         SnackBar(content: Text('Épisode "${nouvelEpisode.titre}" créé avec succès !')),
-//       );
-//
-//       _formKey.currentState!.reset();
-//       setState(() {
-//         _imageFile = null;
-//         _audioFile = null;
-//         _serieSelectionnee = null;
-//       });
-//     } else {
-//       ScaffoldMessenger.of(context).showSnackBar(
-//         SnackBar(content: Text('Veuillez remplir tous les champs et sélectionner les fichiers')),
-//       );
-//     }
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: AppBar(title: Text('Créer un épisode')),
-//       body: SingleChildScrollView(
-//         padding: EdgeInsets.all(16),
-//         child: Form(
-//           key: _formKey,
-//           child: Column(
-//             children: [
-//               SwitchListTile(
-//                 title: Text('Créer une nouvelle série'),
-//                 value: _creerNouvelleSerie,
-//                 onChanged: (val) => setState(() => _creerNouvelleSerie = val),
-//               ),
-//
-//               if (_creerNouvelleSerie) ...[
-//                 TextFormField(
-//                   controller: _nouvelleSerieTitreController,
-//                   decoration: InputDecoration(labelText: 'Titre de la série'),
-//                   validator: (value) => value!.isEmpty ? 'Champ requis' : null,
-//                 ),
-//                 TextFormField(
-//                   controller: _nouvelleSerieDescriptionController,
-//                   decoration: InputDecoration(labelText: 'Description de la série'),
-//                 ),
-//               ] else ...[
-//                 DropdownButtonFormField<Serie>(
-//                   decoration: InputDecoration(labelText: 'Choisir une série existante'),
-//                   value: _serieSelectionnee,
-//                   items: seriesExistantes.map((serie) {
-//                     return DropdownMenuItem(
-//                       value: serie,
-//                       child: Text(serie.titre),
-//                     );
-//                   }).toList(),
-//                   onChanged: (value) {
-//                     setState(() {
-//                       _serieSelectionnee = value;
-//                     });
-//                   },
-//                   validator: (value) {
-//                     if (!_creerNouvelleSerie && value == null) {
-//                       return 'Veuillez sélectionner une série';
-//                     }
-//                     return null;
-//                   },
-//                 ),
-//               ],
-//
-//               Divider(height: 30),
-//               TextFormField(
-//                 controller: _titreController,
-//                 decoration: InputDecoration(labelText: 'Titre de l\'épisode'),
-//                 validator: (value) => value!.isEmpty ? 'Champ requis' : null,
-//               ),
-//               TextFormField(
-//                 controller: _descriptionController,
-//                 decoration: InputDecoration(labelText: 'Description de l\'épisode'),
-//                 maxLines: 3,
-//               ),
-//
-//               SizedBox(height: 20),
-//               ElevatedButton.icon(
-//                 onPressed: _pickImage,
-//                 icon: Icon(Icons.image),
-//                 label: Text(_imageFile == null ? 'Sélectionner une image' : 'Image sélectionnée'),
-//               ),
-//               ElevatedButton.icon(
-//                 onPressed: _pickAudio,
-//                 icon: Icon(Icons.audiotrack),
-//                 label: Text(_audioFile == null ? 'Sélectionner un fichier audio' : 'Audio sélectionné'),
-//               ),
-//
-//               SizedBox(height: 30),
-//               ElevatedButton(
-//                 onPressed: _submitForm,
-//                 child: Text('Créer l\'épisode'),
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }
-
 
 import 'dart:io';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:justeasymedfilldata/Models/Categorie.dart';
+import 'package:justeasymedfilldata/Services/DB_Service.dart';
 
 import '../Models/Episode.dart';
-import '../Models/FixeBD.dart';
+//import '../Models/FixeBD.dart';
 import '../Models/Serie.dart';
 import '../Settings/Constantes.dart';
 import 'ListeSeriesPage.dart';
@@ -281,29 +93,45 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
     });
   }
 
-  void _submitForm() {
-    if (_formKey.currentState!.validate()) {
-      final serieId = _creerNouvelleSerie ? UniqueKey().toString() : _serieChoisie?.id ?? '';
+
+  void _submitForm() async {
+    if (!_formKey.currentState!.validate()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Veuillez remplir tous les champs obligatoires')),
+      );
+      return;
+    }
+
+    try {
+      final serieId = _creerNouvelleSerie
+          ? FirebaseFirestore.instance.collection("serie").doc().id
+          : _serieChoisie?.id ?? '';
+
       Serie? serieCible;
 
+      // 🔼 Création de la série
       if (_creerNouvelleSerie) {
         final nouvelleSerie = Serie(
-          serieId,
-          _serieTitreController.text,
-          _categorieSelectionnee?.nom ?? 'Autre',
-          _serieDescriptionController.text,
-          _serieImage?.path ?? '',
-          DateTime.now(),
-          _serieAuteurController.text,
-          episodes: [],
+          id: serieId,
+          titre: _serieTitreController.text,
+          id_categorie: _categorieSelectionnee!.nom,
+          description: _serieDescriptionController.text,
+          image: '', // sera remplacé par l'URL dans la méthode
+          date_creation: DateTime.now(),
+          id_auteur: _serieAuteurController.text,
         );
-        list_series.add(nouvelleSerie);
+
+        await DB_Service().createSerieWithImage(
+          data: nouvelleSerie,
+          imageFile: _serieImage,
+        );
+
         serieCible = nouvelleSerie;
-        print("Nouvelle série : ${nouvelleSerie.toJson()}");
       } else {
         serieCible = _serieChoisie;
       }
 
+      // 🔼 Création des épisodes
       for (var episodeData in episodesData) {
         final titre = episodeData['titreController'].text;
         final description = episodeData['descriptionController'].text;
@@ -312,36 +140,48 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
 
         if (titre.isEmpty || image == null || audio == null) continue;
 
+        final episodeId = FirebaseFirestore.instance
+            .collection("serie")
+            .doc(serieId)
+            .collection("episodes")
+            .doc()
+            .id;
+
         final episode = Episode(
-          id: UniqueKey().toString(),
+          id: episodeId,
           id_serie: serieId,
           titre: titre,
           description: description,
-          image: image.path,
-          audio_path: audio.path,
+          image: '', // sera remplacé par l'URL dans la méthode
+          audio_path: '', // sera remplacé par l'URL dans la méthode
           date_ajout: DateTime.now(),
           nb_vues: 0,
           isDownloaded: false,
         );
 
-        serieCible?.episodes.add(episode);
-        print("Épisode créé : ${episode.toJson()}");
+        await DB_Service().createEpisodeWithMedia(
+          data: episode,
+          imageFile: image,
+          audioFile: audio,
+        );
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Épisodes créés avec succès')),
       );
 
-      Navigator.push(
+      Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => ListeSeriesPage(series: list_series)),
+        MaterialPageRoute(builder: (context) => ListeSeriesPage()),
       );
-    } else {
+    } catch (e) {
+      print("❌ Erreur lors de la soumission : $e");
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Veuillez remplir tous les champs obligatoires')),
+        SnackBar(content: Text('Erreur lors de la création. Veuillez réessayer.')),
       );
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -405,14 +245,44 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
                   ),
                 Divider(height: 120),
               ] else ...[
-                DropdownButtonFormField<Serie>(
-                  decoration: InputDecoration(labelText: 'Choisir une série existante'),
-                  value: _serieChoisie,
-                  items: list_series.map((serie) {
-                    return DropdownMenuItem(value: serie, child: Text(serie.titre));
-                  }).toList(),
-                  onChanged: (val) => setState(() => _serieChoisie = val),
-                  validator: (value) => value == null ? 'Sélectionnez une série' : null,
+                FutureBuilder<Stream<QuerySnapshot>>(
+                  future: DB_Service().readSerie(),
+                  builder: (context, futureSnapshot) {
+                    if (futureSnapshot.connectionState == ConnectionState.waiting) {
+                      return Center(child: CircularProgressIndicator());
+                    }
+                    if (!futureSnapshot.hasData) {
+                      return Text('Impossible de charger les séries.');
+                    }
+
+                    return StreamBuilder<QuerySnapshot>(
+                      stream: futureSnapshot.data!,
+                      builder: (context, streamSnapshot) {
+                        if (streamSnapshot.connectionState == ConnectionState.waiting) {
+                          return Center(child: CircularProgressIndicator());
+                        }
+                        if (!streamSnapshot.hasData || streamSnapshot.data!.docs.isEmpty) {
+                          return Text('Aucune série disponible');
+                        }
+
+                        final seriesDocs = streamSnapshot.data!.docs;
+                        final listSeries = seriesDocs.map((doc) {
+                          final data = doc.data() as Map<String, dynamic>;
+                          return Serie.fromMap(data); // Assure-toi que Serie.fromMap existe
+                        }).toList();
+
+                        return DropdownButtonFormField<Serie>(
+                          decoration: InputDecoration(labelText: 'Choisir une série existante'),
+                          value: _serieChoisie,
+                          items: listSeries.map((serie) {
+                            return DropdownMenuItem(value: serie, child: Text(serie.titre));
+                          }).toList(),
+                          onChanged: (val) => setState(() => _serieChoisie = val),
+                          validator: (value) => value == null ? 'Sélectionnez une série' : null,
+                        );
+                      },
+                    );
+                  },
                 ),
                 Divider(height: 30),
               ],

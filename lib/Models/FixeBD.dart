@@ -23,9 +23,9 @@ List<Auteur> list_auteurs = [
 
 //Series
 List<Serie> list_series = [
-  Serie("01", "Gyneco 1", "01", "cours 1 de gyneco", "https://i.pinimg.com/1200x/32/b5/a9/32b5a94c9b518f624dad03609198fb12.jpg", DateTime(2025, 8, 2, 17, 30), "02"),
-  Serie("02", "Obste 1", "02", "cours 1 de gyneco", "https://i.pinimg.com/736x/7c/5c/20/7c5c201e1fe2812b64c3d8273e648b77.jpg", DateTime(2025, 8, 12, 17, 30), "01"),
-  Serie("03", "Gyneco 2", "01", "cours 2 de gyneco", "https://i.pinimg.com/736x/83/53/95/8353958cc34b511bfd3eb5a5648dcb52.jpg", DateTime(2025, 9, 2, 17, 30), "02")
+  Serie(id:"01", titre: "Gyneco 1", id_categorie: "01", description: "cours 1 de gyneco", image: "https://i.pinimg.com/1200x/32/b5/a9/32b5a94c9b518f624dad03609198fb12.jpg", date_creation: DateTime(2025, 8, 2, 17, 30), id_auteur: "02"),
+  Serie(id: "02", titre: "Obste 1", id_categorie: "02", description: "cours 1 de gyneco", image: "https://i.pinimg.com/736x/7c/5c/20/7c5c201e1fe2812b64c3d8273e648b77.jpg", date_creation: DateTime(2025, 8, 12, 17, 30), id_auteur: "01"),
+  Serie(id: "03", titre: "Gyneco 2", id_categorie: "01", description: "cours 2 de gyneco", image: "https://i.pinimg.com/736x/83/53/95/8353958cc34b511bfd3eb5a5648dcb52.jpg", date_creation: DateTime(2025, 9, 2, 17, 30), id_auteur: "02")
 ];
 
 //Episodes

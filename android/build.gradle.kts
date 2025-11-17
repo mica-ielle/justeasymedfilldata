@@ -1,3 +1,15 @@
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle:8.1.2") // adapte selon ta version
+        classpath("com.google.gms:google-services:4.3.15") // plugin Firebase
+    }
+}
+
 allprojects {
     repositories {
         google()
