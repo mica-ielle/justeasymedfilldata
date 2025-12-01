@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:justeasymedfilldata/Models/Categorie.dart';
 import 'package:justeasymedfilldata/Services/DB_Service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import '../Models/Episode.dart';
@@ -40,7 +41,7 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
   bool _isLoading = false;
 
   bool _creerNouvelleSerie = false;
-
+  String? _nomAuteur;
 
 
   List<Map<String, dynamic>> episodesData = [
@@ -59,6 +60,7 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
         'descriptionController': TextEditingController(),
         'image': null,
         'audio': null,
+        'isFree': true,
       });
     });
   }
@@ -106,6 +108,12 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
 
     try {
       final uuid = Uuid();
+      final user = Supabase.instance.client.auth.currentUser;
+
+      if (user == null) {
+        throw Exception("Utilisateur non connecté");
+      }
+
       final serieId = _creerNouvelleSerie
           ? uuid.v4()
           : _serieChoisie?.id ?? '';
@@ -121,7 +129,7 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
           description: _serieDescriptionController.text,
           image: '', // sera remplacé par l'URL dans la méthode
           date_creation: DateTime.now(),
-          id_auteur: _serieAuteurController.text,
+          id_auteur: user.id, // ✅ ID de l'utilisateur connecté
         );
 
         await DB_Service().createSerieWithImage(
@@ -155,6 +163,7 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
           date_creation: DateTime.now(),
           nb_vues: 0,
           isDownloaded: false,
+          isFree: true
         );
 
         await DB_Service().createEpisodeWithMedia(
@@ -177,10 +186,21 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Erreur lors de la création. Veuillez réessayer.')),
       );
-    }finally {
+    } finally {
       setState(() => _isLoading = false);
     }
   }
+
+  @override
+  void initState() {
+    super.initState();
+    final user = Supabase.instance.client.auth.currentUser;
+    setState(() {
+      _nomAuteur = user?.email ?? 'Auteur inconnu';
+      _serieAuteurController.text = _nomAuteur!;
+    });
+  }
+
 
 
   @override
@@ -229,7 +249,7 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
                     TextFormField(
                       controller: _serieAuteurController,
                       decoration: InputDecoration(labelText: 'Auteur'),
-                      validator: (value) => value!.isEmpty ? 'Champ requis' : null,
+                      enabled: false,
                     ),
                     ElevatedButton.icon(
                       onPressed: () => _pickImage((file) => setState(() => _serieImage = file)),
@@ -304,6 +324,7 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
                             ),
                             if (episode['image'] != null)
                               Image.file(episode['image'], height: 150, fit: BoxFit.cover),
+
                             ElevatedButton.icon(
                               onPressed: () => _pickEpisodeAudio(index),
                               icon: Icon(Icons.audiotrack),
@@ -315,6 +336,18 @@ class _SerieEpisodeFormPageState extends State<SerieEpisodeFormPage> {
                                 subtitle: Text(episode['audio'].path.split('/').last),
                                 trailing: Icon(Icons.audiotrack),
                               ),
+
+                            // 👉 Ajout du switch gratuit/payant
+                            SwitchListTile(
+                              title: Text('Épisode gratuit ?'),
+                              value: episode['isFree'] ?? true, // par défaut gratuit
+                              onChanged: (val) {
+                                setState(() {
+                                  episode['isFree'] = val;
+                                });
+                              },
+                            ),
+
                             Align(
                               alignment: Alignment.centerRight,
                               child: TextButton.icon(

@@ -100,15 +100,22 @@ class DB_Service {
     }
   }
 
-  // 🔍 Lecture du flux de séries
+// 🔍 Lecture du flux de séries de l'utilisateur connecté
   Stream<List<Map<String, dynamic>>> readSerie() {
+    final user = Supabase.instance.client.auth.currentUser;
+
+    if (user == null) {
+      // Aucun utilisateur connecté
+      return Stream.value([]);
+    }
+
     return supabase
         .from('serie')
         .stream(primaryKey: ['id'])
+        .eq('id_auteur', user.id) // filtre par auteur
         .order('date_creation')
         .map((rows) => rows.cast<Map<String, dynamic>>());
   }
-
   // 🔄 Mise à jour d'une série
   Future<void> updateSerie({required Serie data, File? newImageFile}) async {
     String imageUrl = data.image;

@@ -53,7 +53,6 @@ class _ListeSeriesPageState extends State<ListeSeriesPage> {
     );
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -115,7 +114,23 @@ class _ListeSeriesPageState extends State<ListeSeriesPage> {
                                 children: [
                                   ListTile(
                                     title: Text(episode.titre),
-                                    subtitle: Text(episode.description),
+                                    subtitle: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(episode.description),
+                                        SizedBox(height: 4),
+                                        // 👉 Affichage gratuit/payant
+                                        Chip(
+                                          label: Text(
+                                            episode.isFree ? 'Gratuit' : 'Payant',
+                                            style: TextStyle(color: Colors.white),
+                                          ),
+                                          backgroundColor: episode.isFree
+                                              ? Colors.green
+                                              : Colors.orange,
+                                        ),
+                                      ],
+                                    ),
                                     trailing: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [

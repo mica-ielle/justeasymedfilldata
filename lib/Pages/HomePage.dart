@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:justeasymedfilldata/Pages/EpisodeForm.dart';
 import 'package:justeasymedfilldata/Pages/ListeSeriesPage.dart';
 
-import '../Models/FixeBD.dart';
-import '../Models/Serie.dart';
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});

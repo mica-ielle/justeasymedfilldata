@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'HomePage.dart';
 
@@ -16,6 +17,7 @@ class _LoginPageState extends State<LoginPage> {
   bool _isLoading = false;
   final _formKey = GlobalKey<FormState>();
 
+
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -31,11 +33,15 @@ class _LoginPageState extends State<LoginPage> {
       );
 
       if (response.session != null) {
-        // Connexion réussie
-        Navigator.push(context,
-            MaterialPageRoute(builder: (BuildContext context){
-              return MyHomePage(title: 'WeTalk EASY MED');
-            }));
+        final accessToken = response.session!.accessToken;
+
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('access_token', accessToken);
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => MyHomePage(title: 'WeTalk EASY MED')),
+        );
       }
     } on AuthException catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -50,21 +56,18 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFFFFF), // fond bleu foncé
+      backgroundColor: const Color(0xFFFFFFFF),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Logo
-              Image.asset('assets/img_noir.png',height: 200,),
+              Image.asset('assets/img_noir.png', height: 200),
               const SizedBox(height: 150),
-              // Formulaire
               Form(
                 key: _formKey,
                 child: Column(
@@ -116,25 +119,6 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    // Row(
-                    //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    //   children: [
-                    //     TextButton(
-                    //       onPressed: (){},
-                    //       child: Text(
-                    //         'SIGNUP TODAY',
-                    //         style: TextStyle(color: Colors.white),
-                    //       ),
-                    //     ),
-                    //     TextButton(
-                    //       onPressed: (){},
-                    //       child: Text(
-                    //         'Forgot password?',
-                    //         style: TextStyle(color: Colors.white),
-                    //       ),
-                    //     ),
-                    //   ],
-                    // ),
                   ],
                 ),
               ),

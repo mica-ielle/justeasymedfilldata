@@ -1,6 +1,3 @@
-
-
-
 class Episode {
   late final String id;
   late final String id_serie;
@@ -11,7 +8,7 @@ class Episode {
   late final DateTime date_creation;
   late final int nb_vues;
   late final bool isDownloaded;
-
+  late final bool isFree;
 
   Episode({
     required this.id,
@@ -22,8 +19,9 @@ class Episode {
     required this.audio_path,
     required this.date_creation,
     required this.nb_vues,
-    required this.isDownloaded
-      });
+    required this.isDownloaded,
+    required this.isFree,
+  });
 
   Episode.fromSerie(Episode autreEpisode) {
     if (autreEpisode != null) {
@@ -36,7 +34,7 @@ class Episode {
       date_creation = autreEpisode.date_creation;
       nb_vues = autreEpisode.nb_vues;
       isDownloaded = autreEpisode.isDownloaded;
-
+      isFree = autreEpisode.isFree;
     } else {
       throw ("Episode ne peut pas être null");
     }
@@ -44,13 +42,14 @@ class Episode {
 
   Map<String, dynamic> toJson() {
     return {
-      'titre':titre,
-      'description':description,
-      'image':image,
-      'audio_path':audio_path,
-      'date_creation':date_creation.toIso8601String(),
-      'nb_vues':nb_vues,
-      'isDownloaded':isDownloaded
+      'titre': titre,
+      'description': description,
+      'image': image,
+      'audio_path': audio_path,
+      'date_creation': date_creation.toIso8601String(),
+      'nb_vues': nb_vues,
+      'isDownloaded': isDownloaded,
+      'isFree': isFree,
     };
   }
 
@@ -64,6 +63,7 @@ class Episode {
     date_creation = DateTime.tryParse(map['date_creation'] ?? '') ?? DateTime.now();
     nb_vues = map['nb_vues'] ?? 0;
     isDownloaded = map['isDownloaded'] == 1 || map['isDownloaded'] == true;
+    isFree = map['isFree'] == 1 || map['isFree'] == true;
   }
 
   Map<String, dynamic> toMap() {
@@ -76,7 +76,8 @@ class Episode {
       'audio_path': audio_path,
       'date_creation': date_creation.toIso8601String(),
       'nb_vues': nb_vues,
-      'isDownloaded':isDownloaded ? 1 : 0
+      'isDownloaded': isDownloaded ? 1 : 0,
+      'isFree': isFree ? 1 : 0,
     };
   }
 
@@ -102,8 +103,10 @@ class Episode {
       date_creation: parsedDate,
       nb_vues: map['nb_vues'] ?? 0,
       isDownloaded: map['isDownloaded'] == 1 || map['isDownloaded'] == true,
+      isFree: map['isFree'] == 1 || map['isFree'] == true,
     );
   }
+
   Episode copyWith({
     String? id,
     String? id_serie,
@@ -114,6 +117,7 @@ class Episode {
     DateTime? date_creation,
     int? nb_vues,
     bool? isDownloaded,
+    bool? isFree,
   }) {
     return Episode(
       id: id ?? this.id,
@@ -125,11 +129,9 @@ class Episode {
       date_creation: date_creation ?? this.date_creation,
       nb_vues: nb_vues ?? this.nb_vues,
       isDownloaded: isDownloaded ?? this.isDownloaded,
+      isFree: isFree ?? this.isFree,
     );
   }
-
-
-
 
   Episode.empty() {
     id = '';
@@ -141,6 +143,6 @@ class Episode {
     date_creation = DateTime.now();
     nb_vues = 0;
     isDownloaded = false;
+    isFree = true;
   }
-
 }

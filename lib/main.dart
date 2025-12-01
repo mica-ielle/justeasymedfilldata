@@ -38,7 +38,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: SplashScreen(),
       routes: {
-        '/home': (context) => LoginPage(), //MyHomePage(title: 'WeTalk EASY MED'),
+        '/home': (context) => MyHomePage(title: 'WeTalk EASY MED'),
       },
     );
   }
@@ -53,12 +53,27 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Timer(
-      Duration(seconds: 3),
-          () {
-        Navigator.pushReplacementNamed(context, '/home');
-      },
-    );
+    _navigateBasedOnSession();
+  }
+
+  Future<void> _navigateBasedOnSession() async {
+    await Future.delayed(Duration(seconds: 2)); // délai pour afficher le splash
+
+    final session = Supabase.instance.client.auth.currentSession;
+
+    if (session != null && session.user != null) {
+      // ✅ Session valide : aller à la HomePage
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => MyHomePage(title: 'WeTalk EASY MED')),
+      );
+    } else {
+      // ❌ Pas de session : aller à la LoginPage
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => LoginPage()),
+      );
+    }
   }
 
   @override
@@ -66,16 +81,14 @@ class _SplashScreenState extends State<SplashScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: Center(
-
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset('assets/img_noir.png', height: 200,),
+            Image.asset('assets/img_noir.png', height: 200),
             SizedBox(height: 20),
-            Text("fill data", style: TextStyle(fontSize: 15),)
+            Text("fill data", style: TextStyle(fontSize: 15)),
           ],
-        )
-
+        ),
       ),
     );
   }
